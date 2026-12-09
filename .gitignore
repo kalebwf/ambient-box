@@ -1,0 +1,12 @@
+# the app is src/ (built into dist/, which is published on the gh-pages branch)
+dist/
+# earlier looks and design work, kept on this Mac only
+field/
+photoreal/
+concepts/
+offline-wip/
+tex/
+/index.html
+/preview.html
+*.jpg
+.DS_Store
