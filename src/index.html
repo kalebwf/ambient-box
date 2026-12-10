@@ -151,7 +151,7 @@ button:focus-visible, .knob:focus-visible { outline: 2px solid var(--fx); outlin
   <div id="keys" role="group" aria-label="The key"></div>
   <label id="vol"><span>Vol</span><input type="range" id="volume" min="0" max="1000" aria-label="Main volume"><b id="volV"></b></label>
 
-  <div class="foot">Drag a knob up or right · double-tap it for the scene's value · tap a layer's bar on the screen to turn it on or off · hold any button for what it does<br><span id="status"></span></div>
+  <div class="foot">Drag a knob up or right · double-tap it for the scene's value · drag a layer's bar on the screen for its volume, tap the button under it to turn it on or off · hold any button for what it does<br><span id="status"></span></div>
 </div>
 
 <div id="begin">
@@ -780,6 +780,9 @@ const cv=$('ring'),g=cv.getContext('2d');
 const PC={paper:'#efece2',l1:'#dcd8c9',l2:'#c4bfac',l3:'#9d9884',ink:'#1e1d19',teal:'#549995',fx:'#85c3c1'};
 const FONT='-apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif';
 let geo=null;
+// where the faders sit on the screen (in canvas pixels)
+function barGeo(){const {w,h,d,R,cx}=geo,x0=cx+R*1.3,span=w-x0-8*d,top=h*.12,bh=h*.5;
+  return{x0,span,top,bh,bw:Math.min(span/6*.5,12*d),pillY:top+bh+39*d,ph:15*d,pw:Math.min(span/6*.86,30*d),col:i=>x0+span*(i+.5)/6}}
 function size(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
   const w=cv.width,h=cv.height,R=Math.min(w*.27,h*.4);geo={d,w,h,R,cx:R*1.2+4*d,cy:h*.5};dirty=true}
 const at=(r,i)=>{const a=i/12*Math.PI*2;return[geo.cx+Math.sin(a)*r,geo.cy-Math.cos(a)*r]};
@@ -810,25 +813,40 @@ function draw(){
   let nt=st.drift?'→ '+nx:'held';
   if(running&&st.drift&&eng.nextChange){const b=Math.max(1,Math.ceil((eng.nextChange-t)/eng.barLen()-1e-3));nt+=` · ${b}`}
   g.fillText(nt,cx,cy+R*.34);
-  // at the right: the four layers, each its level as it is now (resting, swelling, off)
-  const x0=cx+R*1.3,span=w-x0-8*d,top=h*.14,bh=h*.56,bw=Math.min(span/6*.5,12*d);
-  g.font=`${Math.round(8.5*d)}px ${FONT}`;
-  LAYERS5.forEach(([k,n],i)=>{const x=x0+span*(i+.5)/6,pr=eng&&running?eng.pres[k]:1,on=st[k].on,a=on?Math.min(1,st[k].level*Math.min(1,pr)):0;
-    g.fillStyle=PC.l1;g.fillRect(x-bw/2,top,bw,bh);
-    g.fillStyle=pr===0&&on?PC.l2:INK[k];g.fillRect(x-bw/2,top+bh*(1-(pr===0&&on?st[k].level:a)),bw,bh*(pr===0&&on?st[k].level:a));
-    if(pr>1&&on){g.fillStyle=INK[k];g.beginPath();g.moveTo(x-bw*.6,top-4*d);g.lineTo(x+bw*.6,top-4*d);g.lineTo(x,top-10*d);g.fill()}
-    g.fillStyle=PC.ink;g.fillText(n.toLowerCase(),x,top+bh+11*d);
-    g.fillStyle=PC.l3;g.fillText(!on?'off':pr===0?'rest':pr>1?'swell':Math.round(st[k].level*100)+'',x,top+bh+24*d)});
+  // at the right: the layers as faders. The bar is the level you set; a dark tick is what sounds now
+  // (while it comes and goes); under it the name, the level, and an on/off button
+  const B=barGeo();g.font=`${Math.round(8.5*d)}px ${FONT}`;
+  LAYERS5.forEach(([k,n],i)=>{const x=B.col(i),pr=eng&&running?eng.pres[k]:1,on=st[k].on,lv=st[k].level,rest=on&&pr===0,now=on?Math.min(1,lv*Math.min(1,pr)):0;
+    g.fillStyle=PC.l1;g.fillRect(x-B.bw/2,B.top,B.bw,B.bh);
+    g.fillStyle=on&&!rest?INK[k]:PC.l2;g.fillRect(x-B.bw/2,B.top+B.bh*(1-lv),B.bw,B.bh*lv);
+    if(on&&running&&pr>0&&pr<.98){g.fillStyle=PC.ink;g.fillRect(x-B.bw/2-2*d,B.top+B.bh*(1-now)-d,B.bw+4*d,2*d)}
+    if(pr>1&&on){g.fillStyle=INK[k];g.beginPath();g.moveTo(x-B.bw*.6,B.top-4*d);g.lineTo(x+B.bw*.6,B.top-4*d);g.lineTo(x,B.top-10*d);g.fill()}
+    g.fillStyle=PC.ink;g.fillText(n.toLowerCase(),x,B.top+B.bh+11*d);
+    g.fillStyle=PC.l3;g.fillText(rest?'rest':pr>1&&on?'swell':Math.round(lv*100)+'',x,B.top+B.bh+23*d);
+    const px=x-B.pw/2,py=B.pillY-B.ph/2;g.beginPath();g.roundRect?g.roundRect(px,py,B.pw,B.ph,B.ph/2):g.rect(px,py,B.pw,B.ph);
+    if(on){g.fillStyle=INK[k];g.fill();g.fillStyle=PC.paper}else{g.strokeStyle=PC.l3;g.lineWidth=1.2*d;g.stroke();g.fillStyle=PC.l3}
+    g.fillText(on?'on':'off',x,B.pillY+.5*d)});
   // the beat
   if(running){const ph=((t-eng.t0)*st.bpm/60)%1;disc(w-9*d,9*d,3.5*d,ph<.15?PC.teal:PC.l1)}
 }
 let lastDots=0;
 function frame(now){if(dirty||running){dirty=false;draw()}if(running&&now-lastDots>250){lastDots=now;driftDots()}requestAnimationFrame(frame)}
-cv.addEventListener('click',e=>{if(!geo)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*geo.d,y=(e.clientY-r.top)*geo.d;
-  // a layer's bar (its column, label included): that layer on or off
-  const {w,h,d,R,cx}=geo,x0=cx+R*1.3,span=w-x0-8*d;
-  if(x>=x0&&x<=x0+span&&y>=h*.08){const [k,n]=LAYERS5[Math.min(5,Math.floor((x-x0)/span*6))];st[k].on=!st[k].on;touched();drawKnobs();msg(`${n} ${st[k].on?'on':'off'}`);return}
-  let best=-1,bd=geo.R*.2;for(let i=0;i<12;i++){const [nx,ny]=at(geo.R*.8,i),dd=Math.hypot(nx-x,ny-y);if(dd<bd){bd=dd;best=i}}if(best>=0)setKey(best)});
+// the screen: drag a layer's bar up or down for its level; tap the button under it for on/off; tap a note for the key
+cv.style.touchAction='none';
+let drag=null;
+const cvAt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*geo.d,(e.clientY-r.top)*geo.d]};
+cv.addEventListener('pointerdown',e=>{if(!geo)return;const [x,y]=cvAt(e),B=barGeo(),{h,d}=geo;drag={cx:e.clientX,cy:e.clientY,x,y,moved:false};
+  if(x>=B.x0&&x<=B.x0+B.span&&y>=h*.04){drag.i=Math.min(5,Math.max(0,Math.floor((x-B.x0)/B.span*6)));
+    if(y>=B.pillY-B.ph/2-5*d)drag.pill=true;else{drag.k=LAYERS5[drag.i][0];drag.v0=st[drag.k].level}}
+  try{cv.setPointerCapture(e.pointerId)}catch(err){}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dy=e.clientY-drag.cy;if(Math.hypot(e.clientX-drag.cx,dy)>4)drag.moved=true;
+  if(drag.k&&drag.moved){const v=Math.round(Math.max(0,Math.min(1,drag.v0-dy*geo.d/barGeo().bh))*100)/100;
+    if(v!==st[drag.k].level){st[drag.k].level=v;touched();drawKnobs();msg(`${LAYERS5[drag.i][1]} ${Math.round(v*100)}%`)}}});
+cv.addEventListener('pointercancel',()=>{drag=null});
+cv.addEventListener('pointerup',e=>{if(!drag)return;const D=drag;drag=null;if(D.moved)return;
+  if(D.pill){const [k,n]=LAYERS5[D.i];st[k].on=!st[k].on;touched();drawKnobs();msg(`${n} ${st[k].on?'on':'off'}`);return}
+  if(D.i!=null)return;   // a tap on a bar: nothing (the button under it is the switch)
+  let best=-1,bd=geo.R*.2;for(let i=0;i<12;i++){const [nx,ny]=at(geo.R*.8,i),dd=Math.hypot(nx-D.x,ny-D.y);if(dd<bd){bd=dd;best=i}}if(best>=0)setKey(best)});
 
 /* ---------- hold a button (or a knob, still): what it does ---------- */
 function helpCards(){let t=0,shown=false,p0=null;const card=$('card');
