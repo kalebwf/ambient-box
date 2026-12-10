@@ -16,7 +16,7 @@
 :root {
   --case: #1b1b1a; --edge: #3a3a38; --label: #a9a79c; --cap: #33332f; --cap-hi: #44443f; --txt: #e9e7dc;
   --paper: #efece2; --line: #d6d2c3; --ink: #1e1d19; --teal: #549995;
-  --home: #e9e7dc; --drone: #e8664f; --pad: #6f9be0; --atmos: #f2b45a; --noise: #bdbbb0; --poly: #e85fa8; --fx: #85c3c1; --motion: #c39be0;
+  --home: #e9e7dc; --drone: #e8664f; --pad: #6f9be0; --atmos: #f2b45a; --noise: #bdbbb0; --poly: #e85fa8; --boom: #9b8cff; --fx: #85c3c1; --motion: #c39be0;
   color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -76,13 +76,14 @@ button:focus-visible, .knob:focus-visible { outline: 2px solid var(--fx); outlin
 .btn .led { position: absolute; top: 5px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: #4a4a44; }
 .btn[aria-pressed="true"] .led { background: var(--c); box-shadow: 0 0 6px var(--c); }
 .btn.dim .s { color: #8c8a80; }
-#pages { grid-template-columns: repeat(8, 1fr); gap: 3px; }
+#pages { grid-template-columns: repeat(9, 1fr); gap: 2px; }
 #pages .btn { min-height: 38px; padding: 2px 0; }
-#pages .btn .s { font-size: 10.5px; }
+#pages .btn .s { font-size: 10px; }
 #transport { grid-template-columns: 1.3fr 1fr 1fr 1fr; }
 #sel { grid-template-columns: 1fr 1.8fr 1.3fr 1fr; }
 #choices { display: flex; gap: 4px; min-height: 44px; }
-#choices .btn { flex: 1; }
+#choices .btn { flex: 1; padding-left: 2px; padding-right: 2px; }
+#choices .btn .t { letter-spacing: .04em; }
 #choices .gap { width: 8px; flex: none; }
 #choices .hint { flex: 1; align-self: center; text-align: center; color: #77766d; font-size: 12px; }
 
@@ -200,10 +201,11 @@ const SCENES=[
  ['Rain room',{drone:{on:true,level:.45,tone:.3,motion:.3,oct:0,fifth:true},pad:{on:true,level:.45,bright:.4,swell:.3,width:.5,voicing:'triad',fade:.5,glide:0},atmos:{on:true,level:.35,density:.2,register:0,sparkle:.4},noise:{on:true,level:.7,type:'rain',color:.5,motion:.4},fx:{size:.6,rev:.5,time:'1/4',fb:.35,dly:.25,tone:.65,wobble:.15,master:.75}}],
  ['Low tide',{drone:{on:true,level:.65,tone:.25,motion:.7,oct:-1,fifth:false},pad:{on:true,level:.45,bright:.25,swell:.8,width:.3,voicing:'sus2',fade:.8,glide:0},atmos:{on:false,level:.3,density:.15,register:-12,sparkle:.2},noise:{on:true,level:.6,type:'ocean',color:.35,motion:.6},fx:{size:.8,rev:.55,time:'1/2',fb:.5,dly:.3,tone:.5,wobble:.55,master:.75}}],
  ['Static choir',{drone:{on:false,level:.4,tone:.3,motion:.4,oct:0,fifth:true},pad:{on:true,level:.65,bright:.6,swell:.9,width:.8,voicing:'open',fade:.9,glide:0},atmos:{on:true,level:.5,density:.7,register:0,sparkle:.2},noise:{on:true,level:.45,type:'tape',color:.7,motion:.2},fx:{size:.85,rev:.6,time:'1/8',fb:.3,dly:.2,tone:.7,wobble:.4,master:.75}}],
- ['Neon rain',{drone:{on:true,level:.45,tone:.22,motion:.5,oct:-1,fifth:false},pad:{on:true,level:.35,bright:.3,swell:.6,width:.6,voicing:'open',fade:.8,glide:0},atmos:{on:true,level:.25,density:.15,register:12,sparkle:.35},noise:{on:true,level:.55,type:'rain',color:.45,motion:.4},fx:{size:.95,rev:.75,time:'1/4',fb:.55,dly:.4,tone:.6,wobble:.15,master:.75},poly:{on:true,mode:'lead',level:.6,bright:.55,bloom:.5,vib:.5,bend:.4,rate:.45}}]];
+ ['Neon rain',{drone:{on:true,level:.45,tone:.22,motion:.5,oct:-1,fifth:false},pad:{on:true,level:.35,bright:.3,swell:.6,width:.6,voicing:'open',fade:.8,glide:0},atmos:{on:true,level:.25,density:.15,register:12,sparkle:.35},noise:{on:true,level:.55,type:'rain',color:.45,motion:.4},fx:{size:.95,rev:.75,time:'1/4',fb:.55,dly:.4,tone:.6,wobble:.15,master:.75},poly:{on:true,mode:'swell',level:.6,bright:.6,bloom:.35,vib:.3,bend:.25,rate:.6,det:.55,res:.45,brass:.7,press:.45,glide:.2,scoop:.1,chorus:.55,sub:.35,ring:0},boom:{on:true,level:.65,pattern:'bar',hits:.3}}]];
 const clone=o=>JSON.parse(JSON.stringify(o));
 const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'){a[k]=merge(a[k]||{},b[k])}else a[k]=b[k]}return a};
-const EXTRA={drone:{drive:.15,res:.2,shape:'saw',beat:.25,mod:.3,cg:0},pad:{oct:0,shimmer:.1,ens:.25,order:'loop',mod:.3,cg:0},atmos:{decay:.5,bloom:.25,cluster:.15,mod:.3,cg:.3,voice:'bells',struct:.35,symp:0},noise:{width:.8,lowcut:.1,mod:.3,cg:.25},fx:{dtone:.35,rtone:.6,mod:.25,rate:.35},poly:{on:false,level:.55,mode:'lead',bright:.5,bloom:.5,vib:.45,bend:.35,rate:.4,oct:0,mod:.25,cg:0}};
+const EXTRA={drone:{drive:.15,res:.2,shape:'saw',beat:.25,mod:.3,cg:0},pad:{oct:0,shimmer:.1,ens:.25,order:'loop',mod:.3,cg:0},atmos:{decay:.5,bloom:.25,cluster:.15,mod:.3,cg:.3,voice:'bells',struct:.35,symp:0},noise:{width:.8,lowcut:.1,mod:.3,cg:.25},fx:{dtone:.35,rtone:.6,mod:.25,rate:.35},poly:{on:false,level:.55,mode:'lead',bright:.5,bloom:.5,vib:.45,bend:.35,rate:.4,oct:0,mod:.25,cg:0,det:.35,res:.3,brass:.4,press:.3,glide:.15,scoop:.15,chorus:.4,sub:.3,ring:0},
+  boom:{on:false,level:.6,kind:'drum',pattern:'bar',tune:.5,decay:.22,drop:.12,echo:.65,space:.75,hits:.3,fill:true,cg:.15}};
 const FLAVOUR=[{drone:{drive:.4,beat:.35},fx:{dtone:.2}},{pad:{shimmer:.55,ens:.3,order:'wander'},atmos:{bloom:.55,decay:.8,cg:.5},fx:{rtone:.85}},{atmos:{decay:.35,cluster:.3,voice:'reso',symp:.45},noise:{lowcut:.2}},{drone:{drive:.45,res:.45,shape:'soft'},noise:{width:1}},{pad:{ens:.75,shimmer:.3,mod:.5},atmos:{cluster:.4,voice:'reso',struct:.75}},{drone:{drive:.35,shape:'saw',res:.3,beat:.3},pad:{ens:.4,mod:.4},noise:{lowcut:.25},fx:{dtone:.3,rtone:.7}}];
 SCENES.forEach((sc,i)=>{sc[1]=merge(merge(clone(EXTRA),sc[1]),FLAVOUR[i])});
 const DEF=Object.assign({key:4,mode:'minor',bpm:74,drift:true,bars:4,scene:0},clone(SCENES[0][1]));
@@ -219,6 +221,7 @@ function clean(src){
   if(!['rain','wind','ocean','tape'].includes(out.noise.type))out.noise.type='rain';
   if(!['soft','saw','hollow'].includes(out.drone.shape))out.drone.shape='saw';if(![-12,0,12].includes(out.pad.oct))out.pad.oct=0;if(!['loop','wander'].includes(out.pad.order))out.pad.order='loop';if(!['bells','reso'].includes(out.atmos.voice))out.atmos.voice='bells';
   if(!['lead','swell'].includes(out.poly.mode))out.poly.mode='lead';if(![-12,0,12].includes(out.poly.oct))out.poly.oct=0;
+  if(!['drum','clang'].includes(out.boom.kind))out.boom.kind='drum';if(!['bar','half','free'].includes(out.boom.pattern))out.boom.pattern='bar';
   out.key=((Math.round(out.key)%12)+12)%12;out.bpm=Math.min(160,Math.max(50,Math.round(out.bpm)));
   if(![2,4,8].includes(out.bars))out.bars=4;
   return out;
@@ -227,7 +230,7 @@ let st=clone(DEF);
 
 /* ---------- audio engine ---------- */
 function makeEngine(ctx){
-  const E={ctx,step:0,nextChange:null,nextAtmos:0,t0:0,irSize:-1,slow:1,base:null,walk:{},pres:{drone:1,pad:1,atmos:1,noise:1,poly:1},nextPoly:null,lastSwell:null,npoly:0,ev:{},nextPres:0,deg:0,nextDeg:null,changes:0,lastMod:-1},now=()=>ctx.currentTime;
+  const E={ctx,step:0,nextChange:null,nextAtmos:0,t0:0,irSize:-1,slow:1,base:null,walk:{},pres:{drone:1,pad:1,atmos:1,noise:1,poly:1,boom:1},nextBeat:null,beatN:0,nextPoly:null,lastSwell:null,npoly:0,ev:{},nextPres:0,deg:0,nextDeg:null,changes:0,lastMod:-1},now=()=>ctx.currentTime;
   let inst=false;
   const G=v=>{const g=ctx.createGain();g.gain.value=v;return g};
   const O=(t,f)=>{const o=ctx.createOscillator();o.type=t;o.frequency.value=f;o.start();return o};
@@ -255,8 +258,8 @@ function makeEngine(ctx){
   E.wob=G(1);const wl=O('sine',.31),wg=G(0),wf=O('sine',4.6),wfg=G(0);wl.connect(wg).connect(E.wob);wf.connect(wfg).connect(E.wob);
   const dw=G(.00004);E.wob.connect(dw);dw.connect(dL.delayTime);dw.connect(dR.delayTime);
   // layers
-  const layer=(rv,dl)=>{const out=G(0),an=ctx.createAnalyser();an.fftSize=1024;out.connect(E.sum);out.connect(an);const a=G(rv),b=G(dl);out.connect(a).connect(revIn);out.connect(b).connect(dIn);return{out,an}};
-  E.L={drone:layer(.35,.06),pad:layer(.6,.18),atmos:layer(.95,.65),noise:layer(.35,.05),poly:layer(.9,.4)};
+  const layer=(rv,dl)=>{const out=G(0),an=ctx.createAnalyser();an.fftSize=1024;out.connect(E.sum);out.connect(an);const a=G(rv),b=G(dl);out.connect(a).connect(revIn);out.connect(b).connect(dIn);return{out,an,rv:a,dl:b}};
+  E.L={drone:layer(.35,.06),pad:layer(.6,.18),atmos:layer(.95,.65),noise:layer(.35,.05),poly:layer(.9,.4),boom:layer(1,.05)};
   // drone
   const D={};D.mix=G(1);D.sh=ctx.createWaveShaper();D.sh.oversample='2x';D.post=G(1);D.f=F('lowpass',400,1.4);D.amp=G(1);
   D.mix.connect(D.sh).connect(D.post).connect(D.f).connect(D.amp).connect(E.L.drone.out);D.drv=-1;D.shape='';
@@ -300,35 +303,101 @@ function makeEngine(ctx){
   E.ratios=x=>{x=Math.min(1,Math.max(0,x))*2;const i=Math.min(1,Math.floor(x)),u=x-i;return RT[0].map((_,n)=>Math.exp(Math.log(RT[i][n])*(1-u)+Math.log(RT[i+1][n])*u))};
   const RN=ctx.createBuffer(1,sr,sr);{const d=RN.getChannelData(0);for(let i=0;i<sr;i++)d[i]=Math.random()*2-1}
   E.RK={pluck:675,bow:68};
-  /* ---- poly: a big brassy polysynth. two detuned saws and a sub square through a slow-blooming 24 dB lowpass,
-     vibrato that fades in, and a pitch that sags as each voice dies away ---- */
-  const PV=O('sine',5.3);E.PK=.07;
-  E.polyVoice=(steps,end,v)=>{const s=E.st.poly,t0=steps[0].t,bl=.3+s.bloom*3.7,rel=2+s.bloom*3,cut=600+s.bright**2*6000,fin=end+rel*1.6;
-    const os=[['sawtooth',-6,1],['sawtooth',6,1],['square',0,.5]].map(([ty,dt,mul])=>{const o=ctx.createOscillator();o.type=ty;o.detune.value=dt;o.mul=mul;return o});
-    const mix=G(1),sub=G(.25),f1=F('lowpass',300,.7),f2=F('lowpass',300,1.8),vca=G(0),pn=ctx.createStereoPanner(),bend=ctx.createConstantSource(),vg=G(0);
-    pn.pan.value=Math.random()*.8-.4;os[0].connect(mix);os[1].connect(mix);os[2].connect(sub).connect(mix);mix.connect(f1).connect(f2).connect(vca).connect(pn).connect(E.L.poly.out);
-    PV.connect(vg);os.forEach(o=>{bend.connect(o.detune);vg.connect(o.detune);E.wob.connect(o.detune)});
-    steps.forEach((x,i)=>os.forEach(o=>{const f=x.f*o.mul;if(!i)o.frequency.setValueAtTime(f,t0);else{o.frequency.setValueAtTime(steps[i-1].f*o.mul,x.t);o.frequency.exponentialRampToValueAtTime(f,x.t+.09)}}));
-    [f1,f2].forEach(fl=>{fl.frequency.setValueAtTime(300,t0);fl.frequency.exponentialRampToValueAtTime(cut,t0+bl);fl.frequency.setTargetAtTime(cut*.7,t0+bl,1.2);fl.frequency.setTargetAtTime(250,end,rel/3)});
-    vca.gain.setValueAtTime(0,t0);vca.gain.linearRampToValueAtTime(v*E.PK,t0+Math.max(.08,bl*.6));vca.gain.setTargetAtTime(0,end,rel/4);
-    vg.gain.setValueAtTime(0,t0+.8);vg.gain.linearRampToValueAtTime(s.vib*25,t0+2.4);
+  /* ---- poly: a big brassy polysynth. two detuned saws (and a sine sub) through a highpass and a resonant 24 dB lowpass;
+     the filter opens with a brassy overshoot, leans brighter as a note is held (pressure), vibrato fades in, notes scoop
+     up into pitch, glide between each other, and sag as they die. Chime rings them against a sine for glassy bells.
+     Voices that are sounding follow the knobs, so the sound can be tuned while it rings. ---- */
+  const PV=O('sine',5.3);E.PK=.08;E.pv=new Set();
+  const PB=G(1);PB.connect(E.L.poly.out);   // the poly bus: dry, plus a stereo ensemble
+  const CH={g:G(0),m:ctx.createChannelMerger(2)};CH.m.connect(CH.g).connect(E.L.poly.out);
+  [[.013,.41,0],[.021,.57,1]].forEach(([d0,r,ch])=>{const dl=ctx.createDelay(.1);dl.delayTime.value=d0;const lf=O('sine',r),lg=G(.003);lf.connect(lg).connect(dl.delayTime);PB.connect(dl);dl.connect(CH.m,0,ch)});
+  const pCut=s=>600+s.bright**2*6000,pVib=s=>s.vib*25;
+  E.polyVoice=(steps,end,v)=>{const s=E.st.poly,t0=steps[0].t,ring=s.ring>.5,bl=ring?.005:.3+s.bloom*3.7,rel=ring?1.2+s.bloom*3:2+s.bloom*3,cut=pCut(s),fin=end+rel*1.6;
+    const det=s.det*30,os=[-det/2,det/2].map(dt=>{const o=ctx.createOscillator();o.type='sawtooth';o.detune.value=dt;return o});
+    const sb=ctx.createOscillator();sb.type='sine';const sg=G(s.sub*.8);
+    const mix=G(1),hp=F('highpass',90,.6),f1=F('lowpass',250,0),f2=F('lowpass',250,0),vca=G(0),pn=ctx.createStereoPanner(),bend=ctx.createConstantSource(),vg=G(0);
+    f1.Q.value=s.res*7;f2.Q.value=s.res*12;pn.pan.value=Math.random()*.8-.4;
+    os.forEach(o=>o.connect(mix));sb.connect(sg).connect(mix);
+    let src=mix,rm=null;
+    if(ring){rm={o:ctx.createOscillator(),g:G(0)};rm.o.type='sine';rm.o.connect(rm.g.gain);mix.connect(rm.g);src=rm.g}
+    src.connect(hp).connect(f1).connect(f2).connect(vca).connect(pn).connect(PB);
+    const all=[...os,sb].concat(rm?[rm.o]:[]);
+    PV.connect(vg);all.forEach(o=>{bend.connect(o.detune);vg.connect(o.detune);E.wob.connect(o.detune)});
+    const sc=s.scoop*300,gl=.03+s.glide*1.17,set3=(x,i,o,mul)=>{const f=x.f*mul;
+      if(!i){if(sc>1){o.frequency.setValueAtTime(f*2**(-sc/1200),t0);o.frequency.exponentialRampToValueAtTime(f,t0+.08+s.scoop*.3)}else o.frequency.setValueAtTime(f,t0)}
+      else{o.frequency.setValueAtTime(steps[i-1].f*mul,x.t);o.frequency.exponentialRampToValueAtTime(f,x.t+gl)}};
+    steps.forEach((x,i)=>{os.forEach(o=>set3(x,i,o,1));set3(x,i,sb,.5);if(rm)set3(x,i,rm.o,2.76)});
+    // the filter: up past its level (brass), back down, then leaning brighter (pressure); closing at the release
+    const atk=Math.max(.06,bl*.6),pk=cut*(1+s.brass*2.5);
+    [f1,f2].forEach(fl=>{const p=fl.frequency;p.setValueAtTime(250,t0);p.exponentialRampToValueAtTime(Math.min(16000,pk),t0+atk);
+      p.setTargetAtTime(cut*.75,t0+atk,.35+bl*.25);p.setTargetAtTime(cut*(.75+s.press),t0+atk+1.2,1.6);p.setTargetAtTime(220,end,rel/3)});
+    vca.gain.setValueAtTime(0,t0);vca.gain.linearRampToValueAtTime(v*E.PK*(ring?2.6:1),t0+(ring?.005:atk));
+    if(ring)vca.gain.setTargetAtTime(0,t0+.01,.25+s.bloom*1.2);else vca.gain.setTargetAtTime(0,end,rel/4);
+    vg.gain.setValueAtTime(0,t0+.8);vg.gain.linearRampToValueAtTime(pVib(s),t0+2.4);vg.gain.setTargetAtTime(pVib(s)*(1+s.press),t0+2.4,1.5);
     bend.offset.setValueAtTime(0,end);bend.offset.linearRampToValueAtTime(-s.bend*150,end+rel*.8);
-    os.forEach(o=>{o.start(t0);o.stop(fin)});bend.start(t0);bend.stop(fin);E.npoly++;
-    os[0].onended=()=>{E.npoly--;try{os.forEach(o=>{E.wob.disconnect(o.detune);o.disconnect()});PV.disconnect(vg);bend.disconnect();pn.disconnect()}catch(e){}}};
-  // lead: a slow phrase of 2-5 notes, legato, by step through the scale; it starts and ends on a chord tone
-  E.polyPhrase=t=>{const s=E.st,m=MODES[s.mode],sc=m.a||m.s,c=E.cur,beat=60/s.bpm,base=60+s.key+s.poly.oct,rel=mm=>((mm-s.key)%12+12)%12;
+    all.forEach(o=>{o.start(t0);o.stop(fin)});bend.start(t0);bend.stop(fin);E.npoly++;
+    const V={os,sg,f1,f2,vg,end,rel,ring};E.pv.add(V);
+    os[0].onended=()=>{E.npoly--;E.pv.delete(V);try{all.forEach(o=>{E.wob.disconnect(o.detune);o.disconnect()});PV.disconnect(vg);bend.disconnect();pn.disconnect()}catch(e){}}};
+  // sounding voices follow the knobs: filter, resonance, detune, sub and vibrato
+  E.polyLive=s=>{const t=now(),cut=pCut(s);
+    E.pv.forEach(V=>{if(t>=V.end)return;
+      [V.f1,V.f2].forEach((fl,j)=>{const p=fl.frequency;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.setTargetAtTime(cut*(.75+s.press),t,.12);p.setTargetAtTime(220,V.end,V.rel/3);fl.Q.setTargetAtTime(s.res*(j?12:7),t,.1)});
+      V.os.forEach((o,i)=>o.detune.setTargetAtTime((i?1:-1)*s.det*15,t,.1));V.sg.gain.setTargetAtTime(s.sub*.8,t,.1);
+      if(!V.ring){V.vg.gain.cancelScheduledValues(t);V.vg.gain.setValueAtTime(V.vg.gain.value,t);V.vg.gain.setTargetAtTime(pVib(s)*(1+s.press),t,.2)}})};
+  // lead: a slow phrase of 2-5 notes (n to force), legato, by step through the scale; it starts and ends on a chord tone
+  E.polyPhrase=(t,force)=>{const s=E.st,m=MODES[s.mode],sc=m.a||m.s,c=E.cur,beat=60/s.bpm,base=60+s.key+s.poly.oct,rel=mm=>((mm-s.key)%12+12)%12;
     const pool=[];for(let mm=base-5;mm<=base+16;mm++)if(sc.includes(rel(mm)))pool.push(mm);
     const isC=j=>c&&c.pcs.includes(rel(pool[j])),cs=pool.map((_,j)=>j).filter(isC);
     const mid=cs.filter(j=>pool[j]>=base-2&&pool[j]<=base+9);let i=mid.length?mid[Math.floor(Math.random()*mid.length)]:Math.floor(pool.length/2);
-    const n=2+Math.floor(Math.random()*4),steps=[];let tt=t;
+    const n=force||2+Math.floor(Math.random()*4),steps=[];let tt=t;
     for(let k=0;k<n;k++){
       if(k===n-1&&k>0&&cs.length){let b=cs[0];cs.forEach(j=>{if(Math.abs(j-i)+(j===i?.5:0)<Math.abs(b-i)+(b===i?.5:0))b=j});i=b}
       else if(k>0)i=Math.min(pool.length-1,Math.max(0,i+(Math.random()<.5?-1:1)*(r=>r<.55?1:r<.85?2:3)(Math.random())));
-      steps.push({t:tt,f:mtof(pool[i]),m:pool[i]});tt+=[2,3,4,6][Math.floor(Math.random()*4)]*beat}
-    E.polyVoice(steps,tt,1);steps.forEach((x,j)=>E.onPoly&&E.onPoly(x.m,x.t,j<n-1?steps[j+1].t:tt+1.5));return tt};
+      steps.push({t:tt,f:mtof(pool[i]),m:pool[i]});tt+=(force?4:[2,3,4,6][Math.floor(Math.random()*4)])*beat}
+    if(s.poly.ring>.5)steps.forEach((x,j)=>{E.polyVoice([x],x.t+.2,1);E.onPoly&&E.onPoly(x.m,x.t,x.t+1.2)});
+    else{E.polyVoice(steps,tt,1);steps.forEach((x,j)=>E.onPoly&&E.onPoly(x.m,x.t,j<n-1?steps[j+1].t:tt+1.5))}
+    return tt};
   // swell: the chord, an octave over the pad, swelling in and dying away
   E.polySwell=t=>{const s=E.st,c=E.cur;if(!c)return;E.lastSwell=t;const end=t+s.bars*E.barLen()*.6;
-    c.midis.forEach(mm=>{const m2=mm-(s.pad.oct||0)+12+s.poly.oct;E.polyVoice([{t,f:mtof(m2),m:m2}],end,.35);E.onPoly&&E.onPoly(m2,t,end)})};  // level match to Bells (calibrated with offline renders)
+    c.midis.forEach(mm=>{const m2=mm-(s.pad.oct||0)+12+s.poly.oct;E.polyVoice([{t,f:mtof(m2),m:m2}],end,.35);E.onPoly&&E.onPoly(m2,t,end)})};
+  // try: a note (lead) or a swell, now
+  E.polyTry=()=>{const t=now()+.03;if(E.st.poly.mode==='swell')E.polySwell(t);else{const tt=E.polyPhrase(t,1);E.nextPoly=Math.max(E.nextPoly||0,tt+E.barLen())}};
+  /* ---- boom: big, deep drum hits, tuned to the key, with a long echo and a big send into the reverb.
+     (measured on the opening: a ~69 Hz body, little pitch drop, -20 dB in ~0.5-1 s; an echo every ~1.1 s, ~3 dB down each) ---- */
+  E.BK=.17;
+  const BM={bus:G(1),sh:ctx.createWaveShaper(),dl:ctx.createDelay(3),fb:G(0),lp:F('lowpass',700,.5),eo:G(0)};
+  {const c=new Float32Array(1025);for(let i=0;i<1025;i++)c[i]=Math.tanh(1.8*(i/512-1))/Math.tanh(1.8);BM.sh.curve=c}
+  BM.bus.connect(BM.sh).connect(E.L.boom.out);BM.sh.connect(BM.dl);BM.dl.connect(BM.lp).connect(BM.fb).connect(BM.dl);BM.lp.connect(BM.eo).connect(E.L.boom.out);
+  E.nboom=0;
+  E.boomHit=(t,vel)=>{const b=E.st.boom;let m=E.st.key+36;while(mtof(m)>78)m-=12;while(mtof(m)<39)m+=12;m+=Math.round((b.tune-.5)*14);
+    const f=mtof(m),t20=.3+b.decay**1.2*2.7,tc=t20/2.3,dr=.08+b.drop*.32,fin=t+tc*12;
+    const o=ctx.createOscillator(),tr=ctx.createOscillator(),og=G(0),tg=G(.18),amp=G(0);o.type='sine';tr.type='triangle';
+    o.frequency.setValueAtTime(f*(1+b.drop*1.5),t);o.frequency.exponentialRampToValueAtTime(f,t+dr);
+    tr.frequency.setValueAtTime(f*(1+b.drop*1.5),t);tr.frequency.exponentialRampToValueAtTime(f,t+dr);
+    o.connect(og);tr.connect(tg).connect(og);og.connect(amp).connect(BM.bus);og.gain.value=1;
+    amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(vel*E.BK,t+.004);amp.gain.setTargetAtTime(0,t+.02,tc);
+    // the skin: a short noise thump
+    const nz=ctx.createBufferSource();nz.buffer=RN;const nf=F('bandpass',b.kind==='clang'?900:320,1.1),ng=G(0);nz.connect(nf).connect(ng).connect(BM.bus);
+    ng.gain.setValueAtTime(vel*E.BK*.5,t);ng.gain.setTargetAtTime(0,t+.005,.035);
+    const parts=[o,tr,nz];
+    if(b.kind==='clang'){// metal: two inharmonic partials ring-modulated, ringing on
+      const a=ctx.createOscillator(),c2=ctx.createOscillator(),rg=G(0),mg=G(0);a.frequency.value=1394*(.9+Math.random()*.2);c2.frequency.value=2217*(.9+Math.random()*.2);
+      c2.connect(rg.gain);a.connect(rg);rg.connect(mg).connect(BM.bus);mg.gain.setValueAtTime(0,t);mg.gain.linearRampToValueAtTime(vel*E.BK*.22,t+.003);mg.gain.setTargetAtTime(0,t+.01,.4+b.decay);
+      parts.push(a,c2)}
+    parts.forEach(p=>{p.start(t);p.stop(fin)});E.nboom++;
+    o.onended=()=>{E.nboom--;try{parts.forEach(p=>p.disconnect());amp.disconnect();ng.disconnect()}catch(e){}};
+    E.onBoom&&E.onBoom(t,vel)};
+  // when hits fall: on the bar, on beats 1 and 3, or loosely; Fill adds a double or a triple
+  E.boomStep=t=>{const s=E.st,b=s.boom,beat=60/s.bpm;
+    if(!(b.on&&b.level>.01&&E.pres.boom>.5)){E.nextBeat=null;return}
+    if(E.nextBeat==null||E.nextBeat<t-1){E.nextBeat=t+.1;E.beatN=0}
+    while(E.nextBeat<t+.25){const bt=E.nextBeat,bi=E.beatN%4;let hit=false,at=bt;
+      if(b.pattern==='bar')hit=bi===0&&Math.random()<.05+b.hits*.95;
+      else if(b.pattern==='half')hit=(bi===0||bi===2)&&Math.random()<.05+b.hits*.95;
+      else{hit=Math.random()<b.hits*.3;at=bt+(Math.random()-.5)*beat*.6}
+      if(hit){E.boomHit(Math.max(t,at),1);
+        if(b.fill&&Math.random()<.3){const n=Math.random()<.6?1:2,sp=Math.random()<.5?.5:.25;for(let k=1;k<=n;k++)E.boomHit(Math.max(t,at)+k*sp*beat,1-k*.28)}}
+      E.nextBeat+=beat;E.beatN++}};  // level match to Bells (calibrated with offline renders)
   E.reso=(t,f,v,at)=>{const br=at.sparkle,tau=.25+at.decay**1.5*3.75,bow=Math.random()<at.bloom;
     const src=ctx.createBufferSource();src.buffer=RN;const lp=F('lowpass',700+br*br*9000,.5),eg=G(0),out=G(1),pn=ctx.createStereoPanner();
     const atk=bow?.3+Math.random()*(.3+at.bloom*1.4):.003+Math.random()*.009;
@@ -376,7 +445,7 @@ function makeEngine(ctx){
       w.v+=(w.tg-w.v)*Math.min(1,dt/(per*.45))})};
   /* ---- generative: layers come and go. at most one layer rests at a time; layers you turned off stay off ---- */
   E.presStep=t=>{const b=E.base;if(!b||t<E.nextPres)return;E.nextPres=t+E.barLen();let ch=false;
-    for(const k of ['drone','pad','atmos','noise','poly'].sort(()=>Math.random()-.5)){const ev=E.ev[k];
+    for(const k of ['drone','pad','atmos','noise','poly','boom'].sort(()=>Math.random()-.5)){const ev=E.ev[k];
       if(ev&&(t>=ev.end||!b[k].on||!(b[k].cg>0))){E.ev[k]=null;E.pres[k]=1;ch=true;continue}
       if(ev||!b[k].on||!(b[k].cg>0)||Math.random()>=b[k].cg*.12)continue;
       const resting=Object.values(E.ev).some(e=>e&&e.kind==='rest');
@@ -385,10 +454,12 @@ function makeEngine(ctx){
       E.ev[k]={kind,end:t+E.barLen()*(2+Math.floor(Math.random()*7))};E.pres[k]=kind==='rest'?0:1.3;ch=true}
     if(ch){E.refresh();E.onPres&&E.onPres(E.pres)}};
   E.refresh=()=>{if(!E.base)return;E.slow=8;applyRaw(E.modded(E.base));E.slow=1};
-  E.apply=(s,immediate)=>{E.base=s;if(s.pad.order==='wander'&&E.nextDeg==null){E.st=E.st||s;E.nextDeg=E.pick(E.deg)}applyRaw(E.modded(s),immediate)};
+  E.apply=(s,immediate)=>{E.base=s;{const k=JSON.stringify(s.poly);if(k!==E.lastPoly){if(E.lastPoly&&E.polyLive)setTimeout(()=>E.polyLive(E.st.poly));E.lastPoly=k}}if(s.pad.order==='wander'&&E.nextDeg==null){E.st=E.st||s;E.nextDeg=E.pick(E.deg)}applyRaw(E.modded(s),immediate)};
   const applyRaw=(s,immediate)=>{E.st=s;inst=!!immediate;
     const lv=(k,tr)=>set(E.L[k].out.gain,s[k].on?s[k].level**2*tr*E.pres[k]:0,.35);
-    lv('drone',.55);lv('pad',.7);lv('atmos',1);lv('poly',1);
+    lv('drone',.55);lv('pad',.7);lv('atmos',1);lv('poly',1);lv('boom',1);
+    set(CH.g.gain,s.poly.chorus*.9,.15);
+    const bm=s.boom;set(BM.dl.delayTime,Math.min(2.9,1.5*60/s.bpm),.3);set(BM.fb.gain,bm.echo*.8,.15);set(BM.eo.gain,bm.echo>0?.8:0,.15);set(E.L.boom.rv.gain,.2+bm.space*1.6,.15);
     // drone
     const df=mtof(36+s.key+12*s.drone.oct),dr=s.drone;
     set(D.o1.frequency,df,.5);set(D.o2.frequency,df,.5);set(D.sub.frequency,df/2,.5);set(D.fif.frequency,df*1.5,.5);set(D.fg.gain,dr.fifth?.2:0,.4);
@@ -446,6 +517,7 @@ function makeEngine(ctx){
     if(pOn&&pl.mode==='lead'){if(E.nextPoly==null||E.nextPoly<t-1)E.nextPoly=t+.5;
       if(t>=E.nextPoly-.25){const tt=E.polyPhrase(Math.max(t,E.nextPoly));E.nextPoly=tt+E.barLen()*(2+(1-pl.rate)*10)*(.6+Math.random()*.8)}}
     if(pOn&&pl.mode==='swell'&&(E.lastSwell==null||t-E.lastSwell>s.bars*E.barLen()*2.5||t<E.lastSwell))E.polySwell(t);
+    E.boomStep(t);
     if(E.nextAtmos<t)E.nextAtmos=t+.05;
     while(E.nextAtmos<t+.25){if(s.atmos.on&&s.atmos.level>.01&&E.pres.atmos>.5)E.spawn(E.nextAtmos);E.nextAtmos+=Math.max(.12,-Math.log(1-Math.random())*60/(1+s.atmos.density*30))}};
   E.fade=(on,sec)=>{E.post.gain.cancelScheduledValues(now());E.post.gain.setTargetAtTime(on?.9:0,now(),sec/3)};
@@ -455,11 +527,11 @@ function makeEngine(ctx){
 /* ---------- UI: pages of knobs, the screen, the keys ---------- */
 const $=id=>document.getElementById(id);
 const LAYERS=[['drone','Drone'],['pad','Pad'],['atmos','Atmos'],['noise','Noise']];
-const INK={drone:'#c4452f',pad:'#3f6fb8',atmos:'#c98a22',noise:'#8a887d',poly:'#b8327a'};
-const LAYERS5=[...LAYERS,['poly','Poly']];   // the layers with a level and an On switch (Motion keeps the first four)   // the layer colours, darker, for the paper
+const INK={drone:'#c4452f',pad:'#3f6fb8',atmos:'#c98a22',noise:'#8a887d',poly:'#b8327a',boom:'#5a4bd1'};
+const LAYERS5=[...LAYERS,['poly','Poly'],['boom','Boom']];   // the layers with a level and an On switch (Motion keeps the first four)   // the layer colours, darker, for the paper
 const get=p=>p.split('.').reduce((o,k)=>o[k],st);
 const put=(p,v)=>{const ks=p.split('.'),l=ks.pop();ks.reduce((o,k)=>o[k],st)[l]=v};
-const fmt=(p,v)=>p==='bpm'?String(Math.round(v)):p==='drone.beat'?Math.round(1+v*24)+' ct':p==='atmos.decay'?(1.2+v*6.8).toFixed(1)+' s':p==='noise.lowcut'?Math.round(20+v*v*1200)+' Hz':p==='pad.glide'?(v>.01?(v*4).toFixed(1)+' s':'Off'):p==='pad.fade'?(.5+v*5.5).toFixed(1)+' s':p==='fx.size'?(1.2+v*8).toFixed(1)+' s':p==='atmos.density'?Math.round(1+v*30)+'/min':p==='fx.rate'?Math.round(40-v*34)+' s':p==='poly.rate'?(st.poly.mode==='swell'?Math.round((.25+v*.75)*100)+'%':'~'+Math.round(2+(1-v)*10)+' bars'):p==='poly.bloom'?(.3+v*3.7).toFixed(1)+' s':p==='poly.vib'?Math.round(v*25)+' ct':p==='poly.bend'?Math.round(v*150)+' ct':p==='atmos.struct'?(st.atmos.voice!=='reso'?'Reso only':v<.2?'String':v<.45?'Wood':v<.75?'Bell':'Plate'):Math.round(v*100)+'%';
+const fmt=(p,v)=>p==='bpm'?String(Math.round(v)):p==='drone.beat'?Math.round(1+v*24)+' ct':p==='atmos.decay'?(1.2+v*6.8).toFixed(1)+' s':p==='noise.lowcut'?Math.round(20+v*v*1200)+' Hz':p==='pad.glide'?(v>.01?(v*4).toFixed(1)+' s':'Off'):p==='pad.fade'?(.5+v*5.5).toFixed(1)+' s':p==='fx.size'?(1.2+v*8).toFixed(1)+' s':p==='atmos.density'?Math.round(1+v*30)+'/min':p==='fx.rate'?Math.round(40-v*34)+' s':p==='poly.det'?Math.round(v*30)+' ct':p==='poly.glide'?Math.round((.03+v*1.17)*1000)+' ms':p==='poly.scoop'?Math.round(v*300)+' ct':p==='boom.tune'?(x=>(x>0?'+':'')+x+' st')(Math.round((v-.5)*14)):p==='boom.decay'?(.3+v**1.2*2.7).toFixed(1)+' s':p==='boom.drop'?Math.round(12*Math.log2(1+v*1.5))+' st':p==='boom.hits'?Math.round((.05+v*.95)*100)+'%':p==='poly.rate'?(st.poly.mode==='swell'?Math.round((.25+v*.75)*100)+'%':'~'+Math.round(2+(1-v)*10)+' bars'):p==='poly.bloom'?(.3+v*3.7).toFixed(1)+' s':p==='poly.vib'?Math.round(v*25)+' ct':p==='poly.bend'?Math.round(v*150)+' ct':p==='atmos.struct'?(st.atmos.voice!=='reso'?'Reso only':v<.2?'String':v<.45?'Wood':v<.75?'Bell':'Plate'):Math.round(v*100)+'%';
 
 /* the pages. a knob: {p, l, h} turns 0..1; with opts it steps through them; bpm has its own range */
 const K=(p,l,h)=>({p,l,h}),KS=(p,l,opts,h)=>({p,l,opts,h});
@@ -468,7 +540,7 @@ const R=(p,opts,h)=>opts.map(([v,l])=>({set:p,val:v,l,h}));
 const PAGES=[
  {k:'home',n:'Home',s:'mix and tempo',d:'Levels, tempo, drift speed, reverb and volume',knobs:[K('drone.level','Drone','The drone’s level'),K('pad.level','Pad','The pad’s level'),K('atmos.level','Atmos','The atmos notes’ level'),K('noise.level','Noise','The noise’s level'),
    {p:'bpm',l:'Tempo',lo:50,hi:160,h:'Beats a minute: the bar length, the delay time, how fast chords move'},K('fx.rate','Drift spd','How fast drifting settings wander: one sweep every 6 to 40 s'),K('fx.rev','Reverb','The reverb mix'),K('fx.master','Volume','The main volume')],
-   btns:[{id:'tap',t:'Tempo',l:'Tap',h:'Tap tempo|Tap three or four times in time.'},{gap:1},...LAYERS5.map(([k,n])=>({tog:k+'.on',t:n,c:k,h:`${n}|Turns the ${n.toLowerCase()} on or off.`})),{gap:1},{id:'awake',t:'Awake',l:'On',h:'Awake|Keeps the screen on while it plays, so the sound does not stop.'}]},
+   btns:[{id:'tap',t:'Tempo',l:'Tap',h:'Tap tempo|Tap three or four times in time.'},...LAYERS5.map(([k,n])=>({tog:k+'.on',t:n,c:k,h:`${n}|Turns the ${n.toLowerCase()} on or off.`})),{id:'awake',t:'Awake',l:'On',h:'Awake|Keeps the screen on while it plays, so the sound does not stop.'}]},
  {k:'drone',n:'Drone',s:'root and sub',d:'Root and sub, held under everything',knobs:[K('drone.tone','Tone','How bright the drone is'),K('drone.motion','Motion','How much its filter breathes'),K('drone.drive','Drive','Saturation'),K('drone.res','Resonance','The filter’s peak'),
    K('drone.beat','Beat','Detune between its two oscillators'),KS('drone.oct','Octave',OCT3,'The drone’s octave'),KS('drone.shape','Shape',[['soft','Soft'],['saw','Buzz'],['hollow','Hollow']],'Its wave'),KS('drone.fifth','Fifth',[[false,'Off'],[true,'On']],'Adds a fifth above')],btns:[]},
  {k:'pad',n:'Pad',s:'chords that breathe',d:'In-key chords that breathe',knobs:[K('pad.bright','Bright','The pad’s filter'),K('pad.swell','Swell','How much it breathes'),K('pad.width','Width','Detune and stereo spread'),K('pad.fade','Fade','How long one chord fades into the next'),
@@ -482,12 +554,23 @@ const PAGES=[
  {k:'poly',n:'Poly',s:'brass leads and swells',d:'A big brassy polysynth: slow lead phrases or chord swells',knobs:[K('poly.level','Level','The poly’s level'),K('poly.bright','Bright','How far its filter opens'),K('poly.bloom','Bloom','How slowly each note swells and fades'),K('poly.vib','Vibrato','Vibrato that fades in on long notes'),
    K('poly.bend','Bend','How far each note sags in pitch as it dies away'),K('poly.rate','Phrases','Lead: how often a phrase comes. Swell: how often a chord change swells'),K('poly.mod','Drift','How far its brightness and vibrato drift'),K('poly.cg','Come & go','How often it rests')],
    btns:[...R('poly.mode',[['lead','Lead'],['swell','Swell']],'Poly|Lead: slow phrases of a few notes. Swell: the chord swells in on chord changes.'),{gap:1},...R('poly.oct',[[-12,'Low'],[0,'Mid'],[12,'High']],'Octave|The poly’s octave.')]},
+ {k:'poly',n:'Poly',alt:1,s:'tone · tap Poly again for play',d:'The poly’s tone: tune it while it rings, or start from a sound',knobs:[K('poly.det','Detune','Spread between its two saws'),K('poly.res','Resonance','The filter’s peak: the brassy bwah'),K('poly.brass','Brass','How far the filter jumps open on each note, then settles'),K('poly.press','Pressure','Held notes lean brighter, with more vibrato'),
+   K('poly.glide','Glide','Slides between lead notes'),K('poly.scoop','Scoop','Notes slide up into pitch'),K('poly.chorus','Chorus','A wide stereo ensemble'),K('poly.sub','Sub','A sine an octave down')],
+   btns:[{preset:'titles',l:'Titles',h:'Titles|Big brass swells: a hard bwah, wide detune.'},{preset:'blues',l:'Blues',h:'Blues|A mellow lead: deep slow vibrato, long slides.'},{preset:'tears',l:'Tears',h:'Tears|A dark, soft, slow swell.'},{preset:'chime',l:'Chime',h:'Chime|Glassy ring-modulated bells.'},{gap:1},{id:'try',t:'Hear',l:'Try',h:'Try|Plays a note or a swell now, so you can hear the sound as you tune it.'}]},
+ {k:'boom',n:'Boom',s:'big drums',d:'Big deep drum hits in the key, with a long echo',knobs:[K('boom.level','Level','The drums’ level'),K('boom.tune','Tune','In semitones from the key’s root'),K('boom.decay','Decay','How long the body rings'),K('boom.drop','Drop','How far each hit falls in pitch'),
+   K('boom.echo','Echo','Repeats every dotted beat, darker each time'),K('boom.space','Space','How much goes into the reverb'),K('boom.hits','Hits','How often it hits'),K('boom.cg','Come & go','How often it rests')],
+   btns:[...R('boom.kind',[['drum','Drum'],['clang','Clang']],'Boom|Drum: a deep boom. Clang: with a metal ring.'),{gap:1},...R('boom.pattern',[['bar','Bar'],['half','Half'],['free','Free']],'Pattern|Bar: on the one. Half: beats one and three. Free: loose, off the grid.'),{gap:1},{tog:'boom.fill',t:'Fill',c:'boom',h:'Fill|Sometimes a double or triple hit.'}]},
  {k:'fx',n:'Space',s:'reverb and delay',d:'Reverb, delay, tape wobble and tone',knobs:[K('fx.size','Size','How long the reverb rings'),K('fx.rtone','Rev tone','The reverb’s brightness'),K('fx.wobble','Wobble','Tape wow on everything'),K('fx.tone','Tone','The whole box’s brightness'),
    K('fx.fb','Feedback','How many echoes'),K('fx.dly','Delay','The delay mix'),K('fx.dtone','Dly tone','The echoes’ brightness'),K('fx.mod','Drift','How far the space settings drift')],
    btns:R('fx.time',Object.keys(DIV).map(k=>[k,k]),'Delay time|In beats, at the tempo.')},
  {k:'motion',n:'Motion',s:'drift, come & go',d:'How far each layer drifts, and how often it comes and goes',rows:['Drift','Come & go'],
    knobs:[...LAYERS.map(([k,n])=>K(k+'.mod',n,`How far the ${n.toLowerCase()}’s settings drift`)),...LAYERS.map(([k,n])=>K(k+'.cg',n,`How often the ${n.toLowerCase()} rests or swells`))],btns:[]}];
-const colourOf=(kn,pg)=>{const k=kn.p.split('.')[0];return `var(--${['drone','pad','atmos','noise','poly','fx'].includes(k)?k:pg.k})`};
+const POLY_PRE={
+  titles:{mode:'swell',bright:.6,bloom:.35,vib:.3,bend:.25,rate:.6,det:.55,res:.45,brass:.7,press:.45,glide:.2,scoop:.1,chorus:.55,sub:.35,ring:0,oct:0},
+  blues:{mode:'lead',bright:.45,bloom:.45,vib:.65,bend:.55,rate:.5,det:.3,res:.25,brass:.25,press:.6,glide:.7,scoop:.45,chorus:.35,sub:.25,ring:0,oct:0},
+  tears:{mode:'swell',bright:.3,bloom:.85,vib:.25,bend:.2,rate:.4,det:.4,res:.15,brass:.05,press:.3,glide:.3,scoop:0,chorus:.7,sub:.5,ring:0,oct:0},
+  chime:{mode:'lead',bright:.75,bloom:.1,vib:.15,bend:.1,rate:.55,det:.2,res:.3,brass:.2,press:0,glide:.1,scoop:0,chorus:.5,sub:0,ring:1,oct:12}};
+const colourOf=(kn,pg)=>{const k=kn.p.split('.')[0];return `var(--${['drone','pad','atmos','noise','poly','boom','fx'].includes(k)?k:pg.k})`};
 
 let ui={page:2,awake:true};try{Object.assign(ui,JSON.parse(localStorage.getItem('ambient-box-ui')||'{}'))}catch(e){}
 if(!(ui.page>=0&&ui.page<PAGES.length))ui.page=2;
@@ -566,16 +649,18 @@ function driftDots(){const pg=page();
     const t=(A0+ARC*eng.st[lay][p]-90)*Math.PI/180;dot.setAttribute('cx',(50+42*Math.cos(t)).toFixed(2));dot.setAttribute('cy',(50+42*Math.sin(t)).toFixed(2))})}
 
 /* ---------- pages, choices, keys, the header ---------- */
+const btnPage=v=>PAGES[v].alt?v-1:v;   // the page a button stands for
 function buildPages(){
-  PAGES.forEach((pg,v)=>{const b=document.createElement('button');b.className='btn';b.style.setProperty('--c',`var(--${pg.k})`);
+  PAGES.forEach((pg,v)=>{if(pg.alt)return;const b=document.createElement('button');b.dataset.page=v;b.className='btn';b.style.setProperty('--c',`var(--${pg.k})`);
     b.innerHTML=`<span class="led"></span><span class="s">${pg.n}</span>`;b.dataset.help=`${pg.n}|${pg.d}.`;
-    b.onclick=()=>{ui.page=v;saveUi();refresh()};$('pages').appendChild(b)})}
+    b.onclick=()=>{ui.page=btnPage(ui.page)===v&&PAGES[v+1]&&PAGES[v+1].alt?(ui.page===v?v+1:v):v;saveUi();refresh()};$('pages').appendChild(b)})}
 function buildChoices(){
   const pg=page(),box=$('choices');box.innerHTML='';
   if(!pg.btns.length){box.innerHTML=`<div class="hint">${pg.d}</div>`;return}
   pg.btns.forEach(c=>{if(c.gap){const s=document.createElement('span');s.className='gap';box.appendChild(s);return}
     const b=document.createElement('button');b.className='btn';b.style.setProperty('--c',`var(--${c.c||pg.k==='home'?c.c||'fx':pg.k})`);
-    if(c.set){b.dataset.set=c.set;b.dataset.val=String(c.val);b.innerHTML=`<span class="led"></span><span class="s">${c.l}</span>`}
+    if(c.preset){b.dataset.preset=c.preset;b.innerHTML=`<span class="led"></span><span class="s">${c.l}</span>`}
+    else if(c.set){b.dataset.set=c.set;b.dataset.val=String(c.val);b.innerHTML=`<span class="led"></span><span class="s">${c.l}</span>`}
     else if(c.tog){b.dataset.tog=c.tog;b.innerHTML=`<span class="led"></span><span class="t">${c.t}</span><span class="s"></span>`}
     else{b.id='c-'+c.id;b.innerHTML=`${c.id==='awake'?'<span class="led"></span>':''}<span class="t">${c.t}</span><span class="s">${c.l}</span>`}
     if(c.h)b.dataset.help=c.h;box.appendChild(b)});
@@ -583,6 +668,7 @@ function buildChoices(){
 function showChoices(){
   document.querySelectorAll('#choices [data-set]').forEach(b=>b.setAttribute('aria-pressed',String(get(b.dataset.set))===b.dataset.val));
   document.querySelectorAll('#choices [data-tog]').forEach(b=>{const on=!!get(b.dataset.tog);b.setAttribute('aria-pressed',on);b.querySelector('.s').textContent=on?'On':'Off';b.classList.toggle('dim',!on)});
+  document.querySelectorAll('#choices [data-preset]').forEach(b=>{const pr=POLY_PRE[b.dataset.preset];b.setAttribute('aria-pressed',Object.keys(pr).every(k=>st.poly[k]===pr[k]))});
   const aw=$('c-awake');if(aw){aw.setAttribute('aria-pressed',!!ui.awake);aw.querySelector('.s').textContent=ui.awake?'On':'Off'}}
 const WHITE=[0,2,4,5,7,9,11],BLACK={1:0,3:1,6:3,8:4,10:5};
 function buildKeys(){const box=$('keys'),ww=100/7;
@@ -616,7 +702,7 @@ function header(){
 function refresh(){const pg=page();
   $('pageName').textContent=`${pg.n} · ${pg.s}`;
   $('dots').innerHTML=PAGES.map((_,v)=>`<i class="${v===ui.page?'on':''}"></i>`).join('');
-  [...$('pages').children].forEach((b,v)=>b.setAttribute('aria-pressed',v===ui.page));
+  [...$('pages').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.page===btnPage(ui.page)));
   drawKnobs();buildChoices();header();keys();dirty=true}
 let msgT=0;
 function msg(s){const el=$('msg');el.firstChild.textContent=s;el.classList.add('show');clearTimeout(msgT);msgT=setTimeout(()=>el.classList.remove('show'),2000)}
@@ -648,6 +734,8 @@ function nextChord(){
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.set){put(d.set,typeof get(d.set)==='number'?+d.val:d.val);touched();drawKnobs()}
   else if(d.tog){put(d.tog,!get(d.tog));touched()}
+  else if(d.preset){Object.assign(st.poly,POLY_PRE[d.preset]);ui.preset=d.preset;saveUi();touched();drawKnobs();buildChoices();msg(`Poly: ${b.textContent}`)}
+  else if(b.id==='c-try'){if(!running)return msg('Start the sound first');if(!st.poly.on){st.poly.on=true;touched()}eng.polyTry()}
   else if(b.id==='c-tap')tap();
   else if(b.id==='c-awake'){ui.awake=!ui.awake;saveUi();showChoices();setWake(ui.awake&&running)}});
 $('volume').addEventListener('input',e=>{st.fx.master=e.target.value/1000;$('volV').textContent=Math.round(st.fx.master*100)+'%';if(eng)eng.apply(st);saveState();if(ui.page===0)drawKnobs()});
@@ -667,13 +755,14 @@ function mediaMeta(){if(!navigator.mediaSession||!window.MediaMetadata)return;
   navigator.mediaSession.metadata=new MediaMetadata({title:sceneName(),artist:'Ambient Box'});
   try{navigator.mediaSession.setActionHandler('play',()=>{if(!running)toggle()});navigator.mediaSession.setActionHandler('pause',()=>{if(running)toggle()});
     navigator.mediaSession.setActionHandler('nexttrack',()=>stepScene(1));navigator.mediaSession.setActionHandler('previoustrack',()=>stepScene(-1))}catch(e){}}
-const flashes=[],polyNotes=[];
+const flashes=[],polyNotes=[],booms=[];
 async function toggle(){
   try{
     if(!ctx){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
       const C=window.AudioContext||window.webkitAudioContext;ctx=new C({latencyHint:'playback'});
       eng=makeEngine(ctx);eng.onChord=()=>{keys();dirty=true};eng.onPres=()=>{dirty=true};
       eng.onNote=(m,t)=>{flashes.push({pc:m%12,t});if(flashes.length>24)flashes.shift()};
+      eng.onBoom=(t,v)=>{booms.push({t,v});if(booms.length>12)booms.shift()};
       eng.onPoly=(m,t,end)=>{polyNotes.push({pc:m%12,t,end});if(polyNotes.length>16)polyNotes.shift()};
       eng.apply(st,true);
       ctx.onstatechange=()=>{if(running&&ctx.state!=='running')$('playS').textContent='Resume'};
@@ -707,6 +796,7 @@ function draw(){
   const sc=scalePcs(),c=curChord(),ch=c.pcs.map(x=>(x+st.key)%12),rr=R*.105;
   for(const f of flashes){const age=t-f.t;if(age<0||age>1.4)continue;const [x,y]=at(R*.8,f.pc);
     g.globalAlpha=1-age/1.4;circ(x,y,rr*(1+age*1.1),INK.atmos,2*d);g.globalAlpha=1}
+  for(const q of booms){const age=t-q.t;if(age<0||age>1.6)continue;g.globalAlpha=(1-age/1.6)*q.v*.8;circ(cx,cy,R*(1.08+age*.12),INK.boom,(5-age*2.5)*d);g.globalAlpha=1}
   for(const q of polyNotes){if(t<q.t||t>q.end)continue;const [x,y]=at(R*.8,q.pc);circ(x,y,rr+6*d,INK.poly,2.5*d)}
   g.textAlign='center';g.textBaseline='middle';g.font=`${Math.round(R*.1)}px ${FONT}`;
   for(let i=0;i<12;i++){const [x,y]=at(R*.8,i),inS=sc.includes(i),inC=ch.includes(i);
@@ -721,9 +811,9 @@ function draw(){
   if(running&&st.drift&&eng.nextChange){const b=Math.max(1,Math.ceil((eng.nextChange-t)/eng.barLen()-1e-3));nt+=` · ${b}`}
   g.fillText(nt,cx,cy+R*.34);
   // at the right: the four layers, each its level as it is now (resting, swelling, off)
-  const x0=cx+R*1.3,span=w-x0-8*d,top=h*.14,bh=h*.56,bw=Math.min(span/5*.5,13*d);
-  g.font=`${Math.round(9*d)}px ${FONT}`;
-  LAYERS5.forEach(([k,n],i)=>{const x=x0+span*(i+.5)/5,pr=eng&&running?eng.pres[k]:1,on=st[k].on,a=on?Math.min(1,st[k].level*Math.min(1,pr)):0;
+  const x0=cx+R*1.3,span=w-x0-8*d,top=h*.14,bh=h*.56,bw=Math.min(span/6*.5,12*d);
+  g.font=`${Math.round(8.5*d)}px ${FONT}`;
+  LAYERS5.forEach(([k,n],i)=>{const x=x0+span*(i+.5)/6,pr=eng&&running?eng.pres[k]:1,on=st[k].on,a=on?Math.min(1,st[k].level*Math.min(1,pr)):0;
     g.fillStyle=PC.l1;g.fillRect(x-bw/2,top,bw,bh);
     g.fillStyle=pr===0&&on?PC.l2:INK[k];g.fillRect(x-bw/2,top+bh*(1-(pr===0&&on?st[k].level:a)),bw,bh*(pr===0&&on?st[k].level:a));
     if(pr>1&&on){g.fillStyle=INK[k];g.beginPath();g.moveTo(x-bw*.6,top-4*d);g.lineTo(x+bw*.6,top-4*d);g.lineTo(x,top-10*d);g.fill()}
@@ -737,7 +827,7 @@ function frame(now){if(dirty||running){dirty=false;draw()}if(running&&now-lastDo
 cv.addEventListener('click',e=>{if(!geo)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*geo.d,y=(e.clientY-r.top)*geo.d;
   // a layer's bar (its column, label included): that layer on or off
   const {w,h,d,R,cx}=geo,x0=cx+R*1.3,span=w-x0-8*d;
-  if(x>=x0&&x<=x0+span&&y>=h*.08){const [k,n]=LAYERS5[Math.min(4,Math.floor((x-x0)/span*5))];st[k].on=!st[k].on;touched();drawKnobs();msg(`${n} ${st[k].on?'on':'off'}`);return}
+  if(x>=x0&&x<=x0+span&&y>=h*.08){const [k,n]=LAYERS5[Math.min(5,Math.floor((x-x0)/span*6))];st[k].on=!st[k].on;touched();drawKnobs();msg(`${n} ${st[k].on?'on':'off'}`);return}
   let best=-1,bd=geo.R*.2;for(let i=0;i<12;i++){const [nx,ny]=at(geo.R*.8,i),dd=Math.hypot(nx-x,ny-y);if(dd<bd){bd=dd;best=i}}if(best>=0)setKey(best)});
 
 /* ---------- hold a button (or a knob, still): what it does ---------- */

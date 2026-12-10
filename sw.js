@@ -1,6 +1,6 @@
 // Ambient Box: works offline. The cache is named after the build (build.sh fills it in), so a new build
 // replaces the old files the next time the app is opened online.
-const V = "ambient-box-217f67becc";
+const V = "ambient-box-2696c816a7";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(V).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
