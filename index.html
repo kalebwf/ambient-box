@@ -364,28 +364,33 @@ function makeEngine(ctx){
   E.polyTry=()=>{const t=now()+.03;if(E.st.poly.mode==='swell')E.polySwell(t);else{const tt=E.polyPhrase(t,1);E.nextPoly=Math.max(E.nextPoly||0,tt+E.barLen())}};
   /* ---- boom: big, deep drum hits, tuned to the key, with a long echo and a big send into the reverb.
      (measured on the opening: a ~69 Hz body, little pitch drop, -20 dB in ~0.5-1 s; an echo every ~1.1 s, ~3 dB down each) ---- */
-  E.BK=.1;
+  E.BK=.16;
   const BM={bus:G(1),sh:ctx.createWaveShaper(),dl:ctx.createDelay(3),fb:G(0),lp:F('lowpass',700,.5),eo:G(0)};
   {const c=new Float32Array(1025);for(let i=0;i<1025;i++)c[i]=Math.tanh(1.8*(i/512-1))/Math.tanh(1.8);BM.sh.curve=c}
-  BM.bus.connect(BM.sh).connect(E.L.boom.out);BM.sh.connect(BM.dl);BM.dl.connect(BM.lp).connect(BM.fb).connect(BM.dl);BM.lp.connect(BM.eo).connect(E.L.boom.out);
+  BM.bus.gain.value=2.2;BM.post=G(.5);BM.bus.connect(BM.sh).connect(BM.post).connect(E.L.boom.out);BM.post.connect(BM.dl);BM.dl.connect(BM.lp).connect(BM.fb).connect(BM.dl);BM.lp.connect(BM.eo).connect(E.L.boom.out);
   E.nboom=0;
   // one impact (the sketch you chose, "A"): a deep sine that sinks slowly in pitch and rings for seconds,
   // a low-passed triangle for the body's weight and a dull noise thump, all through the saturator
   E.boomHit=(t,vel)=>{const b=E.st.boom;let m=E.st.key+36;while(mtof(m)>78)m-=12;while(mtof(m)<39)m+=12;m+=Math.round((b.tune-.5)*14);
     const f=mtof(m),fe=f*2**(-b.drop*12/12),tc=.6+b.decay*2.9,fin=t+.4+tc*8,v=vel*E.BK;
     const o=ctx.createOscillator(),og=G(0);o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(fe,t+3.5);
-    og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.9*v,t+.006);og.gain.setTargetAtTime(.55*v,t+.01,.25);og.gain.setTargetAtTime(0,t+.4,tc);o.connect(og).connect(BM.bus);
-    const tr=ctx.createOscillator(),bf=F('lowpass',320,.7),bg=G(0);tr.type='triangle';tr.frequency.setValueAtTime(f*2.3,t);tr.frequency.exponentialRampToValueAtTime(fe*2.3,t+3.5);
-    bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(.35*v,t+.005);bg.gain.setTargetAtTime(0,t+.01,.45);tr.connect(bf).connect(bg).connect(BM.bus);
+    og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.65*v,t+.006);og.gain.setTargetAtTime(.42*v,t+.01,.25);og.gain.setTargetAtTime(0,t+.4,tc);o.connect(og).connect(BM.bus);
+    const o2=ctx.createOscillator(),o2g=G(0);o2.frequency.setValueAtTime(f*2,t);o2.frequency.exponentialRampToValueAtTime(fe*2,t+3.5);
+    o2g.gain.setValueAtTime(0,t);o2g.gain.linearRampToValueAtTime(.5*v,t+.006);o2g.gain.setTargetAtTime(.32*v,t+.01,.25);o2g.gain.setTargetAtTime(0,t+.4,tc*.8);o2.connect(o2g).connect(BM.bus);
+    // upper partials (3x, 4x): the boom's voice on small speakers
+    const up=[[3,.55],[4,.32]].map(([mul,l])=>{const u=ctx.createOscillator(),ug=G(0);u.frequency.setValueAtTime(f*mul,t);u.frequency.exponentialRampToValueAtTime(fe*mul,t+3.5);
+      ug.gain.setValueAtTime(0,t);ug.gain.linearRampToValueAtTime(l*v,t+.006);ug.gain.setTargetAtTime(l*.5*v,t+.01,.3);ug.gain.setTargetAtTime(0,t+.4,tc*.55);u.connect(ug).connect(BM.bus);return u});
+    const tr=ctx.createOscillator(),bf=F('lowpass',600,.7),bg=G(0);tr.type='triangle';tr.frequency.setValueAtTime(f*2.3,t);tr.frequency.exponentialRampToValueAtTime(fe*2.3,t+3.5);
+    bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(.6*v,t+.005);bg.gain.setTargetAtTime(.3*v,t+.01,.4);bg.gain.setTargetAtTime(0,t+.5,tc*.6);tr.connect(bf).connect(bg).connect(BM.bus);
     const nz=ctx.createBufferSource();nz.buffer=RN;nz.loop=true;const nf=F('lowpass',900,.7),ng=G(0);nf.frequency.setValueAtTime(900,t);nf.frequency.exponentialRampToValueAtTime(150,t+.3);
     ng.gain.setValueAtTime(.42*v,t);ng.gain.setTargetAtTime(0,t+.004,.09);nz.connect(nf).connect(ng).connect(BM.bus);
-    const parts=[o,tr,nz];
+    const parts=[o,o2,...up,tr,nz];
     if(b.kind==='clang'){// metal: two inharmonic partials ring-modulated, ringing on
       const a=ctx.createOscillator(),c2=ctx.createOscillator(),rg=G(0),mg=G(0);a.frequency.value=1394*(.9+Math.random()*.2);c2.frequency.value=2217*(.9+Math.random()*.2);
       c2.connect(rg.gain);a.connect(rg);rg.connect(mg).connect(BM.bus);mg.gain.setValueAtTime(0,t);mg.gain.linearRampToValueAtTime(v*.22,t+.003);mg.gain.setTargetAtTime(0,t+.01,.4+b.decay);
       parts.push(a,c2)}
     parts.forEach(p=>{p.start(t);p.stop(fin)});E.nboom++;
-    o.onended=()=>{E.nboom--;try{parts.forEach(p=>p.disconnect());og.disconnect();bg.disconnect();ng.disconnect()}catch(e){}};
+    o.onended=()=>{E.nboom--;try{parts.forEach(p=>p.disconnect());og.disconnect();o2g.disconnect();bg.disconnect();ng.disconnect()}catch(e){}};
     E.onBoom&&E.onBoom(t,vel)};
   // when hits fall: on the bar, on beats 1 and 3, or loosely; Fill adds a double or a triple
   E.boomStep=t=>{const s=E.st,b=s.boom,beat=60/s.bpm;
