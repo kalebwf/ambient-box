@@ -784,7 +784,11 @@ $('bSave').addEventListener('pointerdown',()=>{held=false;saveHold=setTimeout(()
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('bSave').addEventListener(ev,()=>clearTimeout(saveHold)));
 $('bSave').onclick=()=>{if(held){held=false;return}saveSlot()};
 addEventListener('pagehide',()=>{try{localStorage.setItem('ambient-box-state',JSON.stringify(st))}catch(e){}});
-try{if('serviceWorker' in navigator&&/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+// offline: a new version, once it has taken over, loads at once, unless the sound is playing (then it waits for the next open)
+try{if('serviceWorker' in navigator&&/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname)){
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had)return;if(!running){try{localStorage.setItem('ambient-box-state',JSON.stringify(st))}catch(e){}location.reload()}else msg('Update ready: it loads next time you open the app')});
+  navigator.serviceWorker.register('sw.js').catch(()=>{})}}catch(e){}
 window.AmbientBox={makeEngine,get st(){return st},clean,chordOf,PAGES,LAYERS_OLD:null,get eng(){return eng},toggle,loadScene,get slots(){return slots}};
 }
 </script>
