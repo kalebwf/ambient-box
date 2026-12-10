@@ -205,7 +205,7 @@ const SCENES=[
 const clone=o=>JSON.parse(JSON.stringify(o));
 const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==='object'){a[k]=merge(a[k]||{},b[k])}else a[k]=b[k]}return a};
 const EXTRA={drone:{drive:.15,res:.2,shape:'saw',beat:.25,mod:.3,cg:0},pad:{oct:0,shimmer:.1,ens:.25,order:'loop',mod:.3,cg:0},atmos:{decay:.5,bloom:.25,cluster:.15,mod:.3,cg:.3,voice:'bells',struct:.35,symp:0},noise:{width:.8,lowcut:.1,mod:.3,cg:.25},fx:{dtone:.35,rtone:.6,mod:.25,rate:.35},poly:{on:false,level:.55,mode:'lead',bright:.5,bloom:.5,vib:.45,bend:.35,rate:.4,oct:0,mod:.25,cg:0,det:.35,res:.3,brass:.4,press:.3,glide:.15,scoop:.15,chorus:.4,sub:.3,ring:0},
-  boom:{on:false,level:.6,kind:'drum',pattern:'bar',tune:.5,decay:.22,drop:.12,echo:.65,space:.75,hits:.3,fill:true,cg:.15}};
+  boom:{on:false,level:.6,kind:'drum',pattern:'bar',tune:.5,decay:.41,drop:.58,echo:0,space:.75,hits:.3,fill:false,cg:.15}};
 const FLAVOUR=[{drone:{drive:.4,beat:.35},fx:{dtone:.2}},{pad:{shimmer:.55,ens:.3,order:'wander'},atmos:{bloom:.55,decay:.8,cg:.5},fx:{rtone:.85}},{atmos:{decay:.35,cluster:.3,voice:'reso',symp:.45},noise:{lowcut:.2}},{drone:{drive:.45,res:.45,shape:'soft'},noise:{width:1}},{pad:{ens:.75,shimmer:.3,mod:.5},atmos:{cluster:.4,voice:'reso',struct:.75}},{drone:{drive:.35,shape:'saw',res:.3,beat:.3},pad:{ens:.4,mod:.4},noise:{lowcut:.25},fx:{dtone:.3,rtone:.7}}];
 SCENES.forEach((sc,i)=>{sc[1]=merge(merge(clone(EXTRA),sc[1]),FLAVOUR[i])});
 const DEF=Object.assign({key:4,mode:'minor',bpm:74,drift:true,bars:4,scene:0},clone(SCENES[0][1]));
@@ -364,28 +364,28 @@ function makeEngine(ctx){
   E.polyTry=()=>{const t=now()+.03;if(E.st.poly.mode==='swell')E.polySwell(t);else{const tt=E.polyPhrase(t,1);E.nextPoly=Math.max(E.nextPoly||0,tt+E.barLen())}};
   /* ---- boom: big, deep drum hits, tuned to the key, with a long echo and a big send into the reverb.
      (measured on the opening: a ~69 Hz body, little pitch drop, -20 dB in ~0.5-1 s; an echo every ~1.1 s, ~3 dB down each) ---- */
-  E.BK=.17;
+  E.BK=.1;
   const BM={bus:G(1),sh:ctx.createWaveShaper(),dl:ctx.createDelay(3),fb:G(0),lp:F('lowpass',700,.5),eo:G(0)};
   {const c=new Float32Array(1025);for(let i=0;i<1025;i++)c[i]=Math.tanh(1.8*(i/512-1))/Math.tanh(1.8);BM.sh.curve=c}
   BM.bus.connect(BM.sh).connect(E.L.boom.out);BM.sh.connect(BM.dl);BM.dl.connect(BM.lp).connect(BM.fb).connect(BM.dl);BM.lp.connect(BM.eo).connect(E.L.boom.out);
   E.nboom=0;
+  // one impact (the sketch you chose, "A"): a deep sine that sinks slowly in pitch and rings for seconds,
+  // a low-passed triangle for the body's weight and a dull noise thump, all through the saturator
   E.boomHit=(t,vel)=>{const b=E.st.boom;let m=E.st.key+36;while(mtof(m)>78)m-=12;while(mtof(m)<39)m+=12;m+=Math.round((b.tune-.5)*14);
-    const f=mtof(m),t20=.3+b.decay**1.2*2.7,tc=t20/2.3,dr=.08+b.drop*.32,fin=t+tc*12;
-    const o=ctx.createOscillator(),tr=ctx.createOscillator(),og=G(0),tg=G(.18),amp=G(0);o.type='sine';tr.type='triangle';
-    o.frequency.setValueAtTime(f*(1+b.drop*1.5),t);o.frequency.exponentialRampToValueAtTime(f,t+dr);
-    tr.frequency.setValueAtTime(f*(1+b.drop*1.5),t);tr.frequency.exponentialRampToValueAtTime(f,t+dr);
-    o.connect(og);tr.connect(tg).connect(og);og.connect(amp).connect(BM.bus);og.gain.value=1;
-    amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(vel*E.BK,t+.004);amp.gain.setTargetAtTime(0,t+.02,tc);
-    // the skin: a short noise thump
-    const nz=ctx.createBufferSource();nz.buffer=RN;const nf=F('bandpass',b.kind==='clang'?900:320,1.1),ng=G(0);nz.connect(nf).connect(ng).connect(BM.bus);
-    ng.gain.setValueAtTime(vel*E.BK*.5,t);ng.gain.setTargetAtTime(0,t+.005,.035);
+    const f=mtof(m),fe=f*2**(-b.drop*12/12),tc=.6+b.decay*2.9,fin=t+.4+tc*8,v=vel*E.BK;
+    const o=ctx.createOscillator(),og=G(0);o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(fe,t+3.5);
+    og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(.9*v,t+.006);og.gain.setTargetAtTime(.55*v,t+.01,.25);og.gain.setTargetAtTime(0,t+.4,tc);o.connect(og).connect(BM.bus);
+    const tr=ctx.createOscillator(),bf=F('lowpass',320,.7),bg=G(0);tr.type='triangle';tr.frequency.setValueAtTime(f*2.3,t);tr.frequency.exponentialRampToValueAtTime(fe*2.3,t+3.5);
+    bg.gain.setValueAtTime(0,t);bg.gain.linearRampToValueAtTime(.35*v,t+.005);bg.gain.setTargetAtTime(0,t+.01,.45);tr.connect(bf).connect(bg).connect(BM.bus);
+    const nz=ctx.createBufferSource();nz.buffer=RN;nz.loop=true;const nf=F('lowpass',900,.7),ng=G(0);nf.frequency.setValueAtTime(900,t);nf.frequency.exponentialRampToValueAtTime(150,t+.3);
+    ng.gain.setValueAtTime(.42*v,t);ng.gain.setTargetAtTime(0,t+.004,.09);nz.connect(nf).connect(ng).connect(BM.bus);
     const parts=[o,tr,nz];
     if(b.kind==='clang'){// metal: two inharmonic partials ring-modulated, ringing on
       const a=ctx.createOscillator(),c2=ctx.createOscillator(),rg=G(0),mg=G(0);a.frequency.value=1394*(.9+Math.random()*.2);c2.frequency.value=2217*(.9+Math.random()*.2);
-      c2.connect(rg.gain);a.connect(rg);rg.connect(mg).connect(BM.bus);mg.gain.setValueAtTime(0,t);mg.gain.linearRampToValueAtTime(vel*E.BK*.22,t+.003);mg.gain.setTargetAtTime(0,t+.01,.4+b.decay);
+      c2.connect(rg.gain);a.connect(rg);rg.connect(mg).connect(BM.bus);mg.gain.setValueAtTime(0,t);mg.gain.linearRampToValueAtTime(v*.22,t+.003);mg.gain.setTargetAtTime(0,t+.01,.4+b.decay);
       parts.push(a,c2)}
     parts.forEach(p=>{p.start(t);p.stop(fin)});E.nboom++;
-    o.onended=()=>{E.nboom--;try{parts.forEach(p=>p.disconnect());amp.disconnect();ng.disconnect()}catch(e){}};
+    o.onended=()=>{E.nboom--;try{parts.forEach(p=>p.disconnect());og.disconnect();bg.disconnect();ng.disconnect()}catch(e){}};
     E.onBoom&&E.onBoom(t,vel)};
   // when hits fall: on the bar, on beats 1 and 3, or loosely; Fill adds a double or a triple
   E.boomStep=t=>{const s=E.st,b=s.boom,beat=60/s.bpm;
@@ -531,7 +531,7 @@ const INK={drone:'#c4452f',pad:'#3f6fb8',atmos:'#c98a22',noise:'#8a887d',poly:'#
 const LAYERS5=[...LAYERS,['poly','Poly'],['boom','Boom']];   // the layers with a level and an On switch (Motion keeps the first four)   // the layer colours, darker, for the paper
 const get=p=>p.split('.').reduce((o,k)=>o[k],st);
 const put=(p,v)=>{const ks=p.split('.'),l=ks.pop();ks.reduce((o,k)=>o[k],st)[l]=v};
-const fmt=(p,v)=>p==='bpm'?String(Math.round(v)):p==='drone.beat'?Math.round(1+v*24)+' ct':p==='atmos.decay'?(1.2+v*6.8).toFixed(1)+' s':p==='noise.lowcut'?Math.round(20+v*v*1200)+' Hz':p==='pad.glide'?(v>.01?(v*4).toFixed(1)+' s':'Off'):p==='pad.fade'?(.5+v*5.5).toFixed(1)+' s':p==='fx.size'?(1.2+v*8).toFixed(1)+' s':p==='atmos.density'?Math.round(1+v*30)+'/min':p==='fx.rate'?Math.round(40-v*34)+' s':p==='poly.det'?Math.round(v*30)+' ct':p==='poly.glide'?Math.round((.03+v*1.17)*1000)+' ms':p==='poly.scoop'?Math.round(v*300)+' ct':p==='boom.tune'?(x=>(x>0?'+':'')+x+' st')(Math.round((v-.5)*14)):p==='boom.decay'?(.3+v**1.2*2.7).toFixed(1)+' s':p==='boom.drop'?Math.round(12*Math.log2(1+v*1.5))+' st':p==='boom.hits'?Math.round((.05+v*.95)*100)+'%':p==='poly.rate'?(st.poly.mode==='swell'?Math.round((.25+v*.75)*100)+'%':'~'+Math.round(2+(1-v)*10)+' bars'):p==='poly.bloom'?(.3+v*3.7).toFixed(1)+' s':p==='poly.vib'?Math.round(v*25)+' ct':p==='poly.bend'?Math.round(v*150)+' ct':p==='atmos.struct'?(st.atmos.voice!=='reso'?'Reso only':v<.2?'String':v<.45?'Wood':v<.75?'Bell':'Plate'):Math.round(v*100)+'%';
+const fmt=(p,v)=>p==='bpm'?String(Math.round(v)):p==='drone.beat'?Math.round(1+v*24)+' ct':p==='atmos.decay'?(1.2+v*6.8).toFixed(1)+' s':p==='noise.lowcut'?Math.round(20+v*v*1200)+' Hz':p==='pad.glide'?(v>.01?(v*4).toFixed(1)+' s':'Off'):p==='pad.fade'?(.5+v*5.5).toFixed(1)+' s':p==='fx.size'?(1.2+v*8).toFixed(1)+' s':p==='atmos.density'?Math.round(1+v*30)+'/min':p==='fx.rate'?Math.round(40-v*34)+' s':p==='poly.det'?Math.round(v*30)+' ct':p==='poly.glide'?Math.round((.03+v*1.17)*1000)+' ms':p==='poly.scoop'?Math.round(v*300)+' ct':p==='boom.tune'?(x=>(x>0?'+':'')+x+' st')(Math.round((v-.5)*14)):p==='boom.decay'?(.4+(.6+v*2.9)*2.3).toFixed(1)+' s':p==='boom.drop'?Math.round(v*12)+' st':p==='boom.hits'?Math.round((.05+v*.95)*100)+'%':p==='poly.rate'?(st.poly.mode==='swell'?Math.round((.25+v*.75)*100)+'%':'~'+Math.round(2+(1-v)*10)+' bars'):p==='poly.bloom'?(.3+v*3.7).toFixed(1)+' s':p==='poly.vib'?Math.round(v*25)+' ct':p==='poly.bend'?Math.round(v*150)+' ct':p==='atmos.struct'?(st.atmos.voice!=='reso'?'Reso only':v<.2?'String':v<.45?'Wood':v<.75?'Bell':'Plate'):Math.round(v*100)+'%';
 
 /* the pages. a knob: {p, l, h} turns 0..1; with opts it steps through them; bpm has its own range */
 const K=(p,l,h)=>({p,l,h}),KS=(p,l,opts,h)=>({p,l,opts,h});
@@ -557,8 +557,8 @@ const PAGES=[
  {k:'poly',n:'Poly',alt:1,s:'tone · tap Poly again for play',d:'The poly’s tone: tune it while it rings, or start from a sound',knobs:[K('poly.det','Detune','Spread between its two saws'),K('poly.res','Resonance','The filter’s peak: the brassy bwah'),K('poly.brass','Brass','How far the filter jumps open on each note, then settles'),K('poly.press','Pressure','Held notes lean brighter, with more vibrato'),
    K('poly.glide','Glide','Slides between lead notes'),K('poly.scoop','Scoop','Notes slide up into pitch'),K('poly.chorus','Chorus','A wide stereo ensemble'),K('poly.sub','Sub','A sine an octave down')],
    btns:[{preset:'titles',l:'Titles',h:'Titles|Big brass swells: a hard bwah, wide detune.'},{preset:'blues',l:'Blues',h:'Blues|A mellow lead: deep slow vibrato, long slides.'},{preset:'tears',l:'Tears',h:'Tears|A dark, soft, slow swell.'},{preset:'chime',l:'Chime',h:'Chime|Glassy ring-modulated bells.'},{gap:1},{id:'try',t:'Hear',l:'Try',h:'Try|Plays a note or a swell now, so you can hear the sound as you tune it.'}]},
- {k:'boom',n:'Boom',s:'big drums',d:'Big deep drum hits in the key, with a long echo',knobs:[K('boom.level','Level','The drums’ level'),K('boom.tune','Tune','In semitones from the key’s root'),K('boom.decay','Decay','How long the body rings'),K('boom.drop','Drop','How far each hit falls in pitch'),
-   K('boom.echo','Echo','Repeats every dotted beat, darker each time'),K('boom.space','Space','How much goes into the reverb'),K('boom.hits','Hits','How often it hits'),K('boom.cg','Come & go','How often it rests')],
+ {k:'boom',n:'Boom',s:'big drums',d:'Big deep impacts in the key that sink and ring on',knobs:[K('boom.level','Level','The drums’ level'),K('boom.tune','Tune','In semitones from the key’s root'),K('boom.decay','Decay','How long it rings, to 20 dB down'),K('boom.drop','Sink','How far it sinks in pitch as it rings'),
+   K('boom.echo','Echo','Repeats every dotted beat, darker each time (off for a single impact)'),K('boom.space','Space','How much goes into the reverb'),K('boom.hits','Hits','How often it hits'),K('boom.cg','Come & go','How often it rests')],
    btns:[...R('boom.kind',[['drum','Drum'],['clang','Clang']],'Boom|Drum: a deep boom. Clang: with a metal ring.'),{gap:1},...R('boom.pattern',[['bar','Bar'],['half','Half'],['free','Free']],'Pattern|Bar: on the one. Half: beats one and three. Free: loose, off the grid.'),{gap:1},{tog:'boom.fill',t:'Fill',c:'boom',h:'Fill|Sometimes a double or triple hit.'}]},
  {k:'fx',n:'Space',s:'reverb and delay',d:'Reverb, delay, tape wobble and tone',knobs:[K('fx.size','Size','How long the reverb rings'),K('fx.rtone','Rev tone','The reverb’s brightness'),K('fx.wobble','Wobble','Tape wow on everything'),K('fx.tone','Tone','The whole box’s brightness'),
    K('fx.fb','Feedback','How many echoes'),K('fx.dly','Delay','The delay mix'),K('fx.dtone','Dly tone','The echoes’ brightness'),K('fx.mod','Drift','How far the space settings drift')],
